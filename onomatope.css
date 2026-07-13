@@ -1,0 +1,408 @@
+/*!
+ * onomatope.css — うごきのオノマトペ辞典
+ * 日本語オノマトペ → CSSアニメーション翻訳ライブラリ
+ * class を付けるだけで動きます。 例: <button class="puru-puru">…</button>
+ *
+ * 速さは --op-duration で調整できます。 例: style="--op-duration:.3s"
+ * MIT License — https://github.com/Yanagi-1112/onomatope-css
+ */
+
+/* ================================================================
+   ① まってもらう（ローディング） — 無限ループ
+   ================================================================ */
+
+/* ==[ pyon-pyon ]== ぴょんぴょん：子要素が順番にジャンプ（3ドットローダー）
+   使い方: 親に付ける。 <div class="pyon-pyon"><i></i><i></i><i></i></div> */
+.pyon-pyon > * {
+  animation: op-pyon var(--op-duration, 1.2s) cubic-bezier(.4, 0, .6, 1) infinite;
+}
+.pyon-pyon > :nth-child(2) { animation-delay: .12s; }
+.pyon-pyon > :nth-child(3) { animation-delay: .24s; }
+.pyon-pyon > :nth-child(4) { animation-delay: .36s; }
+.pyon-pyon > :nth-child(5) { animation-delay: .48s; }
+@keyframes op-pyon {
+  0%, 55%, 100% { transform: translateY(0) scale(1, 1); }
+  62%           { transform: translateY(6%) scale(1.25, .75); }
+  80%           { transform: translateY(-120%) scale(.9, 1.1); }
+}
+/* ==[ end ]== */
+
+/* ==[ kuru-kuru ]== くるくる：加減速のあるスピナー回転
+   使い方: リング状の要素（border-top だけ色を変えた円など）に付ける */
+.kuru-kuru {
+  animation: op-kuru var(--op-duration, 1.4s) cubic-bezier(.6, .15, .35, .85) infinite;
+}
+@keyframes op-kuru {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+/* ==[ end ]== */
+
+/* ==[ tapu-tapu ]== たぷたぷ：液体が揺れる（丸い水面のスロッシュ）
+   使い方: 円形コンテナ(overflow:hidden)の中の「水」要素に付ける */
+.tapu-tapu {
+  border-radius: 42%;
+  animation: op-tapu var(--op-duration, 5s) linear infinite;
+}
+@keyframes op-tapu {
+  to { transform: rotate(360deg); }
+}
+/* ==[ end ]== */
+
+/* ==[ suu-haa ]== すーはー：呼吸するようにゆっくり膨らむ（落ち着く待機） */
+.suu-haa {
+  animation: op-suuhaa var(--op-duration, 4.6s) ease-in-out infinite;
+}
+@keyframes op-suuhaa {
+  0%, 100%  { transform: scale(.85); }
+  45%, 55%  { transform: scale(1.1); }
+}
+/* ==[ end ]== */
+
+/* ==[ shuru-shuru ]== しゅるしゅる：線が描かれ続ける
+   使い方: SVG の <path pathLength="100"> に付ける */
+.shuru-shuru {
+  stroke-dasharray: 100;
+  fill: none;
+  animation: op-shuru var(--op-duration, 2.4s) ease-in-out infinite;
+}
+@keyframes op-shuru {
+  0%        { stroke-dashoffset: 100; }
+  55%, 70%  { stroke-dashoffset: 0; opacity: 1; }
+  95%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+/* ==[ end ]== */
+
+/* ==[ chira-chira ]== ちらちら：スケルトンスクリーンのきらめき
+   使い方: プレースホルダーの箱に付けるだけ（背景色は要素側で指定） */
+.chira-chira {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, .55) 50%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: op-chira var(--op-duration, 1.6s) ease-in-out infinite;
+}
+@keyframes op-chira {
+  0%   { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+/* ==[ end ]== */
+
+/* ==[ guru-guru ]== ぐるぐる：点が軌道を回る（半径は --op-radius で調整） */
+.guru-guru {
+  animation: op-guru var(--op-duration, 1.6s) linear infinite;
+}
+@keyframes op-guru {
+  from { transform: rotate(0turn)  translateX(var(--op-radius, 1.6em)) rotate(0turn); }
+  to   { transform: rotate(1turn)  translateX(var(--op-radius, 1.6em)) rotate(-1turn); }
+}
+/* ==[ end ]== */
+
+/* ==[ moku-moku ]== もくもく：湯気・煙が立ちのぼる
+   使い方: 親に付ける。子要素（丸）が順番にのぼって消える */
+.moku-moku > * {
+  animation: op-moku var(--op-duration, 2.8s) ease-out infinite;
+}
+.moku-moku > :nth-child(2) { animation-delay: .9s; }
+.moku-moku > :nth-child(3) { animation-delay: 1.8s; }
+.moku-moku > :nth-child(4) { animation-delay: 2.3s; }
+@keyframes op-moku {
+  0%   { transform: translateY(0) scale(.3); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: translateY(-300%) scale(1.7); opacity: 0; }
+}
+/* ==[ end ]== */
+
+/* ================================================================
+   ② できた！（成功・完了） — 1回再生。イベント時に class を付与する
+   ================================================================ */
+
+/* ==[ pa ]== ぱっ：開花するように現れる（成功アイコンの登場） */
+.pa {
+  animation: op-pa var(--op-duration, .55s) cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes op-pa {
+  0%   { transform: scale(0) rotate(-24deg); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+/* ==[ end ]== */
+
+/* ==[ pon ]== ぽんっ：オーバーシュートで弾み出る（バッジ・スタンプ） */
+.pon {
+  animation: op-pon var(--op-duration, .5s) ease-out both;
+}
+@keyframes op-pon {
+  0%   { transform: scale(0); }
+  55%  { transform: scale(1.25); }
+  75%  { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+/* ==[ end ]== */
+
+/* ==[ suton ]== すとんっ：上から落ちてきて着地でむにゅっ */
+.suton {
+  animation: op-suton var(--op-duration, .55s) cubic-bezier(.5, 0, .8, .6) both;
+}
+@keyframes op-suton {
+  0%   { transform: translateY(-180%) scale(1); opacity: 0; }
+  55%  { transform: translateY(0) scale(1, 1); opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .4, 1.4); }
+  70%  { transform: translateY(4%) scale(1.2, .78); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+/* ==[ end ]== */
+
+/* ==[ kira-kira ]== きらきら：またたく（完了演出にも星空にも）
+   使い方: 親に付ける。子要素（星）がずれてまたたく。1個でもOK */
+.kira-kira > * {
+  animation: op-kira var(--op-duration, 1.6s) ease-in-out infinite;
+}
+.kira-kira > :nth-child(2n)   { animation-delay: .4s; }
+.kira-kira > :nth-child(3n)   { animation-delay: .8s; }
+.kira-kira > :nth-child(4n+1) { animation-delay: 1.2s; }
+.kira-kira > :nth-child(5n)   { animation-delay: .6s; }
+@keyframes op-kira {
+  0%, 100% { transform: scale(.3) rotate(0deg);  opacity: .25; }
+  50%      { transform: scale(1) rotate(22deg); opacity: 1; }
+}
+/* ==[ end ]== */
+
+/* ================================================================
+   ③ おっと（エラー・注意） — 不快にさせずに気づかせる
+   ================================================================ */
+
+/* ==[ puru-puru ]== ぷるぷる：減衰する横シェイク（入力エラーの定番、1回再生） */
+.puru-puru {
+  animation: op-puru var(--op-duration, .6s) ease-in-out both;
+}
+@keyframes op-puru {
+  0%, 100% { transform: translateX(0); }
+  15%      { transform: translateX(-9px); }
+  30%      { transform: translateX(8px); }
+  45%      { transform: translateX(-6px); }
+  60%      { transform: translateX(4px); }
+  75%      { transform: translateX(-2px); }
+}
+/* ==[ end ]== */
+
+/* ==[ buru-buru ]== ぶるぶる：小刻みに震え続ける（強めの警告状態） */
+.buru-buru {
+  animation: op-buru var(--op-duration, .15s) linear infinite;
+}
+@keyframes op-buru {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(1.2px, -1px) rotate(.6deg); }
+  50%  { transform: translate(-1px, 1px) rotate(-.6deg); }
+  75%  { transform: translate(1px, 1.2px) rotate(.4deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+/* ==[ end ]== */
+
+/* ==[ doki ]== どきっ：一回だけ大きく脈打つ（見落とし防止のワンパルス） */
+.doki {
+  animation: op-doki var(--op-duration, .5s) ease-in-out both;
+}
+@keyframes op-doki {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.28); }
+  60%  { transform: scale(.96); }
+  100% { transform: scale(1); }
+}
+/* ==[ end ]== */
+
+/* ================================================================
+   ④ こっちみて（通知・誘導） — ときどき動いて視線を引く
+   ================================================================ */
+
+/* ==[ pyoko ]== ぴょこっ：通知バッジがときどき跳ねる（間を置いて繰り返し） */
+.pyoko {
+  animation: op-pyoko var(--op-duration, 2.4s) ease-in-out infinite;
+}
+@keyframes op-pyoko {
+  0%, 20%, 100% { transform: translateY(0) scale(1, 1); }
+  4%            { transform: translateY(2%) scale(1.15, .85); }
+  10%           { transform: translateY(-45%) scale(.95, 1.05); }
+  16%           { transform: translateY(2%) scale(1.08, .92); }
+}
+/* ==[ end ]== */
+
+/* ==[ yura-yura ]== ゆらゆら：ベルが揺れる（transform-origin は上端） */
+.yura-yura {
+  transform-origin: top center;
+  animation: op-yura var(--op-duration, 2.6s) ease-in-out infinite;
+}
+@keyframes op-yura {
+  0%, 42%, 100% { transform: rotate(0deg); }
+  6%   { transform: rotate(18deg); }
+  14%  { transform: rotate(-14deg); }
+  22%  { transform: rotate(9deg); }
+  30%  { transform: rotate(-5deg); }
+  38%  { transform: rotate(2deg); }
+}
+/* ==[ end ]== */
+
+/* ==[ chon-chon ]== ちょんちょん：下へ2回つついて誘導（スクロールインジケータ） */
+.chon-chon {
+  animation: op-chon var(--op-duration, 2s) ease-in-out infinite;
+}
+@keyframes op-chon {
+  0%, 40%, 100% { transform: translateY(0); }
+  10%           { transform: translateY(35%); }
+  20%           { transform: translateY(0); }
+  30%           { transform: translateY(35%); }
+}
+/* ==[ end ]== */
+
+/* ==[ fuwa ]== ふわっ：ツールチップ・ポップオーバーの出現（1回再生） */
+.fuwa {
+  animation: op-fuwa var(--op-duration, .3s) cubic-bezier(.2, .9, .35, 1.2) both;
+}
+@keyframes op-fuwa {
+  0%   { transform: translateY(6px) scale(.94); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+/* ==[ end ]== */
+
+/* ================================================================
+   ⑤ あらわれる・きえる（出現・退場） — 要素のトランジション
+   ================================================================ */
+
+/* ==[ fuwa-in ]== ふわっイン：フェードしながら浮上（セクションの登場） */
+.fuwa-in {
+  animation: op-fuwain var(--op-duration, .6s) cubic-bezier(.2, .7, .3, 1) both;
+}
+@keyframes op-fuwain {
+  0%   { transform: translateY(18px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+/* ==[ end ]== */
+
+/* ==[ shu ]== しゅっ：横からスライドイン、少し行きすぎて戻る */
+.shu {
+  animation: op-shu var(--op-duration, .45s) cubic-bezier(.25, 1.4, .45, 1) both;
+}
+@keyframes op-shu {
+  0%   { transform: translateX(-120%); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+/* ==[ end ]== */
+
+/* ==[ poyon ]== ぽよんっ：ゼリーのような弾性スケールイン */
+.poyon {
+  animation: op-poyon var(--op-duration, .7s) ease-out both;
+}
+@keyframes op-poyon {
+  0%   { transform: scale(0); opacity: 0; }
+  40%  { transform: scale(1.18, .82); opacity: 1; }
+  58%  { transform: scale(.88, 1.12); }
+  74%  { transform: scale(1.08, .94); }
+  88%  { transform: scale(.97, 1.02); }
+  100% { transform: scale(1, 1); }
+}
+/* ==[ end ]== */
+
+/* ==[ suu ]== すーっ：静かに消えていく（退場。forwards なので消えたまま） */
+.suu {
+  animation: op-suu var(--op-duration, .5s) ease-in both;
+}
+@keyframes op-suu {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-10px) scale(.98); opacity: 0; }
+}
+/* ==[ end ]== */
+
+/* ================================================================
+   ⑥ ながしっぱなし（背景・動画素材） — ゆったり無限ループ
+   ================================================================ */
+
+/* ==[ nami-nami ]== なみなみ：子要素が波になる
+   使い方: 親に付ける。子要素（丸や棒）が順番に上下する */
+.nami-nami > * {
+  animation: op-nami var(--op-duration, 1.8s) ease-in-out infinite;
+}
+.nami-nami > :nth-child(2)  { animation-delay: -.15s; }
+.nami-nami > :nth-child(3)  { animation-delay: -.3s; }
+.nami-nami > :nth-child(4)  { animation-delay: -.45s; }
+.nami-nami > :nth-child(5)  { animation-delay: -.6s; }
+.nami-nami > :nth-child(6)  { animation-delay: -.75s; }
+.nami-nami > :nth-child(7)  { animation-delay: -.9s; }
+.nami-nami > :nth-child(8)  { animation-delay: -1.05s; }
+.nami-nami > :nth-child(9)  { animation-delay: -1.2s; }
+.nami-nami > :nth-child(10) { animation-delay: -1.35s; }
+.nami-nami > :nth-child(11) { animation-delay: -1.5s; }
+.nami-nami > :nth-child(12) { animation-delay: -1.65s; }
+@keyframes op-nami {
+  0%, 100% { transform: translateY(28%); }
+  50%      { transform: translateY(-28%); }
+}
+/* ==[ end ]== */
+
+/* ==[ fuwa-fuwa ]== ふわふわ：漂う（粒子・風船・雲のかけら） */
+.fuwa-fuwa {
+  animation: op-fuwafuwa var(--op-duration, 3.4s) ease-in-out infinite;
+}
+@keyframes op-fuwafuwa {
+  0%, 100% { transform: translateY(6%) rotate(-3deg); }
+  50%      { transform: translateY(-10%) rotate(3deg); }
+}
+/* ==[ end ]== */
+
+/* ==[ sui-sui ]== すいすい：横切っていく（雲・魚・流れもの）
+   移動距離は --op-distance で調整（親は overflow:hidden 推奨） */
+.sui-sui {
+  animation: op-sui var(--op-duration, 14s) linear infinite;
+}
+@keyframes op-sui {
+  from { transform: translateX(calc(-1 * var(--op-distance, 60vw))); }
+  to   { transform: translateX(var(--op-distance, 60vw)); }
+}
+/* ==[ end ]== */
+
+/* ==[ koro-koro ]== ころころ：四角が転がっていく（止まりながら90度ずつ） */
+.koro-koro {
+  animation: op-koro var(--op-duration, 2.6s) linear infinite;
+}
+@keyframes op-koro {
+  0%   { transform: translateX(-300%) rotate(0deg);   opacity: 0; }
+  8%   { opacity: 1; }
+  22%  { transform: translateX(-150%) rotate(90deg); }
+  28%  { transform: translateX(-150%) rotate(90deg); }
+  46%  { transform: translateX(0)     rotate(180deg); }
+  52%  { transform: translateX(0)     rotate(180deg); }
+  70%  { transform: translateX(150%)  rotate(270deg); }
+  76%  { transform: translateX(150%)  rotate(270deg); }
+  92%  { transform: translateX(300%)  rotate(360deg); opacity: 1; }
+  100% { transform: translateX(300%)  rotate(360deg); opacity: 0; }
+}
+/* ==[ end ]== */
+
+/* ==[ yura-meki ]== ゆらめき：ゆっくり回りながら形が揺れる（アンビエント背景） */
+.yura-meki {
+  animation: op-yurameki var(--op-duration, 9s) ease-in-out infinite;
+}
+@keyframes op-yurameki {
+  0%, 100% { transform: rotate(0deg) scale(1);     border-radius: 42% 58% 55% 45% / 48% 44% 56% 52%; }
+  33%      { transform: rotate(120deg) scale(1.08); border-radius: 55% 45% 42% 58% / 52% 56% 44% 48%; }
+  66%      { transform: rotate(240deg) scale(.94);  border-radius: 48% 52% 58% 42% / 44% 48% 52% 56%; }
+}
+/* ==[ end ]== */
+
+/* ================================================================
+   共通
+   ================================================================ */
+
+/* 動きを控えたい人には全部止める */
+@media (prefers-reduced-motion: reduce) {
+  .pyon-pyon > *, .kuru-kuru, .tapu-tapu, .suu-haa, .shuru-shuru,
+  .chira-chira, .guru-guru, .moku-moku > *, .pa, .pon, .suton,
+  .kira-kira > *, .puru-puru, .buru-buru, .doki, .pyoko, .yura-yura,
+  .chon-chon, .fuwa, .fuwa-in, .shu, .poyon, .suu, .nami-nami > *,
+  .fuwa-fuwa, .sui-sui, .koro-koro, .yura-meki {
+    animation-duration: .01s;
+    animation-iteration-count: 1;
+  }
+}

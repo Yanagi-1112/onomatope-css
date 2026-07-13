@@ -1,0 +1,727 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>うごきのオノマトペばこ — onomatope.css</title>
+<meta name="description" content="日本語オノマトペ→CSSアニメーション翻訳辞典。class を付けるだけ、AIにたのむだけで使えるモーション集。MIT License。">
+<link rel="stylesheet" href="onomatope.css">
+<style>
+  :root{
+    --bg:#FBEEDB; --ink:#8A6A4B;
+    --red:#F2604C; --orange:#F5A31D; --blue:#3E9BD8;
+    --green:#34B98A; --purple:#8F76D6; --pink:#F0618F;
+  }
+  *{margin:0;padding:0;box-sizing:border-box;}
+  html{background:var(--bg);}
+  body{
+    font-family:"M PLUS Rounded 1c","Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;
+    color:var(--ink);
+    padding:48px 24px 64px;
+  }
+  .wrap{max-width:1040px;margin:0 auto;}
+  h1{
+    text-align:center;font-size:clamp(26px,5vw,42px);font-weight:800;
+    letter-spacing:.06em;margin-bottom:10px;text-wrap:balance;
+  }
+  h1 span:nth-child(6n+1){color:var(--red);} h1 span:nth-child(6n+2){color:var(--orange);}
+  h1 span:nth-child(6n+3){color:var(--blue);} h1 span:nth-child(6n+4){color:var(--green);}
+  h1 span:nth-child(6n+5){color:var(--purple);} h1 span:nth-child(6n){color:var(--pink);}
+  .lead{text-align:center;font-weight:700;opacity:.75;line-height:1.9;margin-bottom:6px;}
+  .lead code{background:rgba(138,106,75,.12);border-radius:6px;padding:2px 8px;font-size:.9em;}
+  .links{text-align:center;font-weight:700;margin-bottom:44px;}
+  .links a{color:var(--blue);text-decoration:none;margin:0 10px;}
+  .links a:hover{text-decoration:underline;}
+
+  .scene{margin:52px 0 20px;}
+  .scene h2{font-size:clamp(20px,3.4vw,27px);font-weight:800;letter-spacing:.05em;}
+  .scene p{font-weight:700;opacity:.6;margin-top:4px;font-size:14px;}
+
+  .grid{
+    display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));
+    gap:28px;margin-top:22px;
+  }
+  .card{
+    position:relative;border-radius:26px;padding:18px 20px;height:300px;
+    overflow:hidden;box-shadow:0 8px 0 rgba(122,84,44,.14);
+    transition:transform .18s ease;
+  }
+  .card:hover{transform:translateY(-3px);}
+  .card h3{
+    position:relative;z-index:2;color:#fff;font-size:16px;font-weight:800;
+    letter-spacing:.04em;display:flex;align-items:baseline;gap:10px;
+  }
+  .card h3::before{content:"";width:8px;height:8px;border-radius:50%;background:#fff;flex:none;align-self:center;}
+  .card h3 code{font-size:11px;opacity:.75;font-family:Consolas,monospace;font-weight:400;}
+  .card .use{position:relative;z-index:2;color:#fff;opacity:.85;font-size:12px;font-weight:700;margin-top:2px;}
+  .num{
+    position:absolute;right:20px;bottom:0;z-index:1;font-size:64px;font-weight:800;
+    color:rgba(0,0,0,.14);line-height:1.1;pointer-events:none;
+  }
+  .stage{
+    position:absolute;inset:64px 0 52px 0;
+    display:flex;align-items:center;justify-content:center;
+  }
+  .card[data-replay] .stage{cursor:pointer;}
+  .btns{position:absolute;left:16px;bottom:14px;z-index:3;display:flex;gap:8px;}
+  .btns button{
+    font-family:inherit;font-weight:800;font-size:12px;letter-spacing:.03em;
+    border:none;border-radius:999px;padding:7px 14px;cursor:pointer;
+    background:rgba(255,255,255,.92);color:var(--ink);
+    box-shadow:0 3px 0 rgba(0,0,0,.15);
+  }
+  .btns button:hover{background:#fff;}
+  .btns button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(0,0,0,.15);}
+  .btns button:focus-visible{outline:3px solid #fff;outline-offset:2px;}
+
+  .c-red{background:var(--red);} .c-orange{background:var(--orange);}
+  .c-blue{background:var(--blue);} .c-green{background:var(--green);}
+  .c-purple{background:var(--purple);} .c-pink{background:var(--pink);}
+
+  footer{text-align:center;font-weight:700;opacity:.55;margin-top:56px;letter-spacing:.1em;font-size:14px;line-height:2;}
+  footer a{color:inherit;}
+
+  /* ---- デモ用の小物（形は index.html 側、動きは onomatope.css 側） ---- */
+  .dot{width:26px;height:26px;border-radius:50%;background:#fff;}
+  .row{display:flex;gap:18px;align-items:center;}
+  .spinner{
+    width:64px;height:64px;border-radius:50%;
+    border:8px solid rgba(255,255,255,.3);border-top-color:#fff;
+  }
+  .glass{position:relative;width:110px;height:110px;border-radius:50%;
+    border:3px solid rgba(255,255,255,.75);overflow:hidden;}
+  .water{position:absolute;left:-50px;top:58%;width:210px;height:210px;background:rgba(255,255,255,.55);}
+  .breath{width:76px;height:76px;border-radius:50%;background:#fff;}
+  .skeleton{width:190px;display:flex;flex-direction:column;gap:12px;}
+  .skeleton i{display:block;height:16px;border-radius:8px;background:rgba(255,255,255,.35);}
+  .skeleton i:nth-child(2){width:75%;} .skeleton i:nth-child(3){width:50%;}
+  .orbit-center{width:34px;height:34px;border-radius:50%;background:#fff;}
+  .orbit-dot{position:absolute;width:16px;height:16px;border-radius:50%;background:#fff;}
+  .pot-wrap{position:relative;width:140px;height:140px;}
+  .pot{position:absolute;bottom:10px;left:50%;width:76px;height:34px;margin-left:-38px;
+    border-radius:8px 8px 16px 16px;background:rgba(255,255,255,.5);}
+  .moku-moku{position:absolute;inset:auto 0 44px 0;height:60px;}
+  .moku-moku i{position:absolute;bottom:0;border-radius:50%;background:rgba(255,255,255,.9);}
+  .moku-moku i:nth-child(1){left:52px;width:34px;height:34px;}
+  .moku-moku i:nth-child(2){left:32px;width:26px;height:26px;}
+  .moku-moku i:nth-child(3){left:74px;width:28px;height:28px;}
+  .star{background:#fff;clip-path:polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);}
+  .badge{width:76px;height:76px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;}
+  .badge svg{width:38px;height:38px;}
+  .chip{width:110px;height:64px;border-radius:18px;background:#fff;}
+  .field{width:200px;height:52px;border-radius:14px;background:#fff;display:flex;align-items:center;padding:0 16px;}
+  .field i{width:90px;height:10px;border-radius:5px;background:rgba(0,0,0,.15);}
+  .mark{width:70px;height:70px;border-radius:50%;background:#fff;display:flex;align-items:center;justify-content:center;
+    font-size:34px;font-weight:800;}
+  .heart{position:relative;width:58px;height:52px;}
+  .heart::before,.heart::after{content:"";position:absolute;top:0;width:30px;height:48px;background:#fff;border-radius:30px 30px 0 0;}
+  .heart::before{left:29px;transform:rotate(-45deg);transform-origin:0 100%;}
+  .heart::after{left:0;transform:rotate(45deg);transform-origin:100% 100%;}
+  .appicon{position:relative;width:78px;height:78px;border-radius:22px;background:#fff;}
+  .appicon .b{position:absolute;top:-8px;right:-8px;width:32px;height:32px;border-radius:50%;
+    background:#D6453A;color:#fff;font-weight:800;font-size:16px;
+    display:flex;align-items:center;justify-content:center;box-shadow:0 2px 0 rgba(0,0,0,.15);}
+  .bell{position:relative;width:64px;height:60px;background:#fff;border-radius:50% 50% 10% 10%;}
+  .bell::before{content:"";position:absolute;top:-10px;left:50%;width:14px;height:14px;margin-left:-7px;border-radius:50%;background:#fff;}
+  .bell::after{content:"";position:absolute;bottom:-14px;left:50%;width:16px;height:16px;margin-left:-8px;border-radius:50%;background:rgba(255,255,255,.85);}
+  .chev{width:34px;height:34px;border-right:8px solid #fff;border-bottom:8px solid #fff;transform:rotate(45deg);border-radius:4px;}
+  .tooltip{position:relative;background:#fff;border-radius:14px;padding:12px 20px;font-weight:800;font-size:15px;}
+  .tooltip::after{content:"";position:absolute;left:50%;bottom:-9px;margin-left:-9px;
+    border-left:9px solid transparent;border-right:9px solid transparent;border-top:10px solid #fff;}
+  .pill{width:150px;height:48px;border-radius:999px;background:#fff;}
+  .sq{width:44px;height:44px;border-radius:12px;background:#fff;}
+  .cloud-stage{position:absolute;inset:0;overflow:hidden;}
+  .cloud{position:absolute;width:90px;height:34px;border-radius:999px;background:rgba(255,255,255,.85);}
+  .cloud::before{content:"";position:absolute;left:20px;top:-16px;width:36px;height:36px;border-radius:50%;background:inherit;}
+  .cloud::after{content:"";position:absolute;left:46px;top:-10px;width:26px;height:26px;border-radius:50%;background:inherit;}
+  .blob{width:110px;height:110px;background:rgba(255,255,255,.75);}
+  .tt-red{color:var(--red);} .tt-orange{color:var(--orange);} .tt-blue{color:var(--blue);}
+  .tt-green{color:var(--green);} .tt-purple{color:var(--purple);} .tt-pink{color:var(--pink);}
+
+  /* ---- 全画面モード ---- */
+  #fs{
+    position:fixed;inset:0;z-index:50;display:none;
+    align-items:center;justify-content:center;overflow:hidden;
+  }
+  #fs.open{display:flex;}
+  #fs .fs-ui{
+    position:absolute;top:18px;right:18px;z-index:60;display:flex;gap:10px;align-items:center;
+    opacity:.9;transition:opacity .4s;
+  }
+  #fs.hide-ui .fs-ui{opacity:0;pointer-events:none;}
+  #fs .fs-ui button{
+    width:34px;height:34px;border-radius:50%;border:3px solid rgba(255,255,255,.9);
+    cursor:pointer;padding:0;
+  }
+  #fs .fs-ui .close{
+    width:auto;border-radius:999px;padding:6px 16px;background:rgba(255,255,255,.92);
+    border:none;font-family:inherit;font-weight:800;color:var(--ink);font-size:13px;
+  }
+  #fs .hint{
+    position:absolute;bottom:18px;left:0;right:0;text-align:center;z-index:60;
+    color:rgba(255,255,255,.8);font-weight:700;font-size:13px;letter-spacing:.08em;
+    transition:opacity .4s;
+  }
+  #fs.hide-ui .hint{opacity:0;}
+  #fs-scene{position:absolute;inset:0;}
+
+  @media (prefers-reduced-motion: reduce){
+    .card{transition:none;}
+  }
+
+  /* ---- トースト ---- */
+  #toast{
+    position:fixed;left:50%;bottom:28px;transform:translate(-50%,80px);z-index:99;
+    background:var(--ink);color:#FBEEDB;font-weight:800;font-size:14px;
+    padding:12px 26px;border-radius:999px;transition:transform .3s cubic-bezier(.2,.9,.35,1.2);
+    max-width:90vw;text-align:center;
+  }
+  #toast.show{transform:translate(-50%,0);}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <h1><span>う</span><span>ご</span><span>き</span><span>の</span><span>オ</span><span>ノ</span><span>マ</span><span>ト</span><span>ペ</span><span>ば</span><span>こ</span></h1>
+  <p class="lead">
+    日本語オノマトペ → CSSアニメーション翻訳辞典。<br>
+    つかいかたは2つ。<b>じぶんで</b>: <code>class="puru-puru"</code> を付けるだけ。
+    <b>AIで</b>: 「AIにたのむ」ボタンの文をあなたのAIに貼るだけ。
+  </p>
+  <p class="links">
+    <a href="https://github.com/Yanagi-1112/onomatope-css">GitHub</a> ・
+    <a href="onomatope.css">onomatope.css</a> ・
+    <a href="llms.txt">llms.txt（AIむけ）</a> ・ MIT License
+  </p>
+
+  <!-- ========== ① まってもらう ========== -->
+  <div class="scene">
+    <h2>まってもらう（ローディング）</h2>
+    <p>待たされてるのに、なんだか気持ちいいやつ。</p>
+  </div>
+  <div class="grid">
+
+    <section class="card c-red" data-name="pyon-pyon" data-kana="ぴょんぴょん">
+      <h3>ぴょんぴょん <code>.pyon-pyon</code></h3>
+      <p class="use">よみこみ中の定番3ドット</p>
+      <div class="stage"><div class="row pyon-pyon"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">1</span>
+    </section>
+
+    <section class="card c-orange" data-name="kuru-kuru" data-kana="くるくる">
+      <h3>くるくる <code>.kuru-kuru</code></h3>
+      <p class="use">スピナー。緩急があると上品</p>
+      <div class="stage"><div class="spinner kuru-kuru"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">2</span>
+    </section>
+
+    <section class="card c-blue" data-name="tapu-tapu" data-kana="たぷたぷ">
+      <h3>たぷたぷ <code>.tapu-tapu</code></h3>
+      <p class="use">液体がゆれる待機演出</p>
+      <div class="stage"><div class="glass"><div class="water tapu-tapu"></div></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">3</span>
+    </section>
+
+    <section class="card c-green" data-name="suu-haa" data-kana="すーはー">
+      <h3>すーはー <code>.suu-haa</code></h3>
+      <p class="use">呼吸のリズム。長い待ちでも焦らない</p>
+      <div class="stage"><div class="breath suu-haa"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">4</span>
+    </section>
+
+    <section class="card c-purple" data-name="shuru-shuru" data-kana="しゅるしゅる">
+      <h3>しゅるしゅる <code>.shuru-shuru</code></h3>
+      <p class="use">線が描かれ続ける進捗表現</p>
+      <div class="stage">
+        <svg width="220" height="110" viewBox="0 0 220 110" aria-hidden="true">
+          <path class="shuru-shuru" pathLength="100" d="M15 62 Q 45 12 75 62 T 135 62 T 195 62"
+                stroke="#fff" stroke-width="6" stroke-linecap="round"/>
+        </svg>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">5</span>
+    </section>
+
+    <section class="card c-pink" data-name="chira-chira" data-kana="ちらちら">
+      <h3>ちらちら <code>.chira-chira</code></h3>
+      <p class="use">スケルトンスクリーン。実務で一番使う</p>
+      <div class="stage">
+        <div class="skeleton"><i class="chira-chira"></i><i class="chira-chira"></i><i class="chira-chira"></i></div>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">6</span>
+    </section>
+
+    <section class="card c-red" data-name="guru-guru" data-kana="ぐるぐる">
+      <h3>ぐるぐる <code>.guru-guru</code></h3>
+      <p class="use">軌道をまわる待機アイコン</p>
+      <div class="stage">
+        <div class="orbit-center"></div>
+        <div class="orbit-dot guru-guru" style="--op-radius:2.6em"></div>
+        <div class="orbit-dot guru-guru" style="--op-radius:4.2em;--op-duration:3.2s;width:11px;height:11px;opacity:.8"></div>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">7</span>
+    </section>
+
+    <section class="card c-orange" data-name="moku-moku" data-kana="もくもく">
+      <h3>もくもく <code>.moku-moku</code></h3>
+      <p class="use">じっくり処理中。湯気がのぼる</p>
+      <div class="stage">
+        <div class="pot-wrap">
+          <div class="moku-moku"><i></i><i></i><i></i></div>
+          <div class="pot"></div>
+        </div>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">8</span>
+    </section>
+  </div>
+
+  <!-- ========== ② できた！ ========== -->
+  <div class="scene">
+    <h2>できた！（成功・完了）</h2>
+    <p>押した甲斐があった、と思ってもらう瞬間。カードをタップすると再生されるよ。</p>
+  </div>
+  <div class="grid">
+
+    <section class="card c-green" data-name="pa" data-kana="ぱっ" data-replay>
+      <h3>ぱっ <code>.pa</code></h3>
+      <p class="use">成功アイコンが開花するように登場</p>
+      <div class="stage"><div class="star pa" style="width:84px;height:84px"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">9</span>
+    </section>
+
+    <section class="card c-blue" data-name="pon" data-kana="ぽんっ" data-replay>
+      <h3>ぽんっ <code>.pon</code></h3>
+      <p class="use">バッジ・スタンプが弾み出る</p>
+      <div class="stage">
+        <div class="badge pon"><svg viewBox="0 0 24 24" fill="none"><path d="M4 12.5 L10 18 L20 6" stroke="#3E9BD8" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg></div>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">10</span>
+    </section>
+
+    <section class="card c-purple" data-name="suton" data-kana="すとんっ" data-replay>
+      <h3>すとんっ <code>.suton</code></h3>
+      <p class="use">完了カードが落ちてきて着地でむにゅっ</p>
+      <div class="stage"><div class="chip suton"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">11</span>
+    </section>
+
+    <section class="card c-pink" data-name="kira-kira" data-kana="きらきら">
+      <h3>きらきら <code>.kira-kira</code></h3>
+      <p class="use">完了のご褒美エフェクト</p>
+      <div class="stage">
+        <div class="kira-kira" style="position:absolute;inset:0">
+          <i class="star" style="position:absolute;width:46px;height:46px;left:30%;top:26%"></i>
+          <i class="star" style="position:absolute;width:26px;height:26px;left:60%;top:16%"></i>
+          <i class="star" style="position:absolute;width:34px;height:34px;left:64%;top:56%"></i>
+          <i class="star" style="position:absolute;width:20px;height:20px;left:22%;top:62%"></i>
+          <i class="star" style="position:absolute;width:15px;height:15px;left:46%;top:44%"></i>
+        </div>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">12</span>
+    </section>
+  </div>
+
+  <!-- ========== ③ おっと ========== -->
+  <div class="scene">
+    <h2>おっと（エラー・注意）</h2>
+    <p>不快にさせずに、ちゃんと気づかせる。タップで再生。</p>
+  </div>
+  <div class="grid">
+
+    <section class="card c-red" data-name="puru-puru" data-kana="ぷるぷる" data-replay>
+      <h3>ぷるぷる <code>.puru-puru</code></h3>
+      <p class="use">入力エラーの横シェイク（減衰つき）</p>
+      <div class="stage"><div class="field puru-puru"><i></i></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">13</span>
+    </section>
+
+    <section class="card c-orange" data-name="buru-buru" data-kana="ぶるぶる">
+      <h3>ぶるぶる <code>.buru-buru</code></h3>
+      <p class="use">強めの警告。震えつづける</p>
+      <div class="stage"><div class="mark buru-buru tt-orange">!</div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">14</span>
+    </section>
+
+    <section class="card c-pink" data-name="doki" data-kana="どきっ" data-replay>
+      <h3>どきっ <code>.doki</code></h3>
+      <p class="use">一回だけ大きく脈打って知らせる</p>
+      <div class="stage"><div class="heart doki"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">15</span>
+    </section>
+  </div>
+
+  <!-- ========== ④ こっちみて ========== -->
+  <div class="scene">
+    <h2>こっちみて（通知・誘導）</h2>
+    <p>ときどき動いて、そっと視線を引くやつ。</p>
+  </div>
+  <div class="grid">
+
+    <section class="card c-blue" data-name="pyoko" data-kana="ぴょこっ">
+      <h3>ぴょこっ <code>.pyoko</code></h3>
+      <p class="use">通知バッジがときどき跳ねる</p>
+      <div class="stage"><div class="appicon"><span class="b pyoko">1</span></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">16</span>
+    </section>
+
+    <section class="card c-green" data-name="yura-yura" data-kana="ゆらゆら">
+      <h3>ゆらゆら <code>.yura-yura</code></h3>
+      <p class="use">ベルが揺れて「おしらせあるよ」</p>
+      <div class="stage"><div class="bell yura-yura"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">17</span>
+    </section>
+
+    <section class="card c-purple" data-name="chon-chon" data-kana="ちょんちょん">
+      <h3>ちょんちょん <code>.chon-chon</code></h3>
+      <p class="use">「下も見てね」のスクロール誘導</p>
+      <div class="stage" style="flex-direction:column;gap:2px">
+        <div class="chev chon-chon"></div>
+        <div class="chev chon-chon" style="animation-delay:.08s;opacity:.6"></div>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">18</span>
+    </section>
+
+    <section class="card c-pink" data-name="fuwa" data-kana="ふわっ" data-replay>
+      <h3>ふわっ <code>.fuwa</code></h3>
+      <p class="use">ツールチップの気配りある出現</p>
+      <div class="stage"><div class="tooltip fuwa tt-pink">ヒント！</div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">19</span>
+    </section>
+  </div>
+
+  <!-- ========== ⑤ あらわれる・きえる ========== -->
+  <div class="scene">
+    <h2>あらわれる・きえる（出現・退場）</h2>
+    <p>要素の登場と退場に、ひとさじの気持ちよさを。タップで再生。</p>
+  </div>
+  <div class="grid">
+
+    <section class="card c-orange" data-name="fuwa-in" data-kana="ふわっイン" data-replay>
+      <h3>ふわっイン <code>.fuwa-in</code></h3>
+      <p class="use">セクションがふわっと浮かび上がる</p>
+      <div class="stage"><div class="chip fuwa-in"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">20</span>
+    </section>
+
+    <section class="card c-blue" data-name="shu" data-kana="しゅっ" data-replay>
+      <h3>しゅっ <code>.shu</code></h3>
+      <p class="use">横からスライドイン、少し行きすぎて戻る</p>
+      <div class="stage"><div class="pill shu"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">21</span>
+    </section>
+
+    <section class="card c-green" data-name="poyon" data-kana="ぽよんっ" data-replay>
+      <h3>ぽよんっ <code>.poyon</code></h3>
+      <p class="use">ゼリーみたいな弾性スケールイン</p>
+      <div class="stage"><div class="breath poyon"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">22</span>
+    </section>
+
+    <section class="card c-purple" data-name="suu" data-kana="すーっ" data-replay>
+      <h3>すーっ <code>.suu</code></h3>
+      <p class="use">静かに消えていく退場</p>
+      <div class="stage"><div class="breath suu" style="animation-delay:.8s"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button></div>
+      <span class="num">23</span>
+    </section>
+  </div>
+
+  <!-- ========== ⑥ ながしっぱなし ========== -->
+  <div class="scene">
+    <h2>ながしっぱなし（背景・動画素材）</h2>
+    <p>「ぜんがめん」で全画面ループ。そのまま画面録画すれば配信や動画の背景素材に。</p>
+  </div>
+  <div class="grid">
+
+    <section class="card c-blue" data-name="nami-nami" data-kana="なみなみ" data-fs="nami">
+      <h3>なみなみ <code>.nami-nami</code></h3>
+      <p class="use">ゆったり波打つループ</p>
+      <div class="stage">
+        <div class="row nami-nami" style="gap:12px">
+          <i class="dot" style="width:16px;height:16px"></i><i class="dot" style="width:16px;height:16px"></i>
+          <i class="dot" style="width:16px;height:16px"></i><i class="dot" style="width:16px;height:16px"></i>
+          <i class="dot" style="width:16px;height:16px"></i><i class="dot" style="width:16px;height:16px"></i>
+          <i class="dot" style="width:16px;height:16px"></i><i class="dot" style="width:16px;height:16px"></i>
+        </div>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button><button class="b-fs">ぜんがめん</button></div>
+      <span class="num">24</span>
+    </section>
+
+    <section class="card c-purple" data-name="fuwa-fuwa" data-kana="ふわふわ" data-fs="fuwafuwa">
+      <h3>ふわふわ <code>.fuwa-fuwa</code></h3>
+      <p class="use">粒子がただよう背景</p>
+      <div class="stage">
+        <i class="dot fuwa-fuwa" style="position:absolute;left:24%;top:30%;width:34px;height:34px;opacity:.9"></i>
+        <i class="dot fuwa-fuwa" style="position:absolute;left:56%;top:16%;width:20px;height:20px;opacity:.7;animation-delay:-1.2s"></i>
+        <i class="dot fuwa-fuwa" style="position:absolute;left:66%;top:52%;width:26px;height:26px;opacity:.8;animation-delay:-2.1s"></i>
+        <i class="dot fuwa-fuwa" style="position:absolute;left:36%;top:60%;width:14px;height:14px;opacity:.6;animation-delay:-.6s"></i>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button><button class="b-fs">ぜんがめん</button></div>
+      <span class="num">25</span>
+    </section>
+
+    <section class="card c-green" data-name="sui-sui" data-kana="すいすい" data-fs="suisui">
+      <h3>すいすい <code>.sui-sui</code></h3>
+      <p class="use">雲や魚が横切っていくループ</p>
+      <div class="stage cloud-stage">
+        <div class="cloud sui-sui" style="top:34%;--op-distance:240px;--op-duration:9s"></div>
+        <div class="cloud sui-sui" style="top:62%;transform:scale(.6);--op-distance:260px;--op-duration:13s;opacity:.7"></div>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button><button class="b-fs">ぜんがめん</button></div>
+      <span class="num">26</span>
+    </section>
+
+    <section class="card c-red" data-name="koro-koro" data-kana="ころころ" data-fs="korokoro">
+      <h3>ころころ <code>.koro-koro</code></h3>
+      <p class="use">図形が転がりつづけるループ</p>
+      <div class="stage"><div class="sq koro-koro"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button><button class="b-fs">ぜんがめん</button></div>
+      <span class="num">27</span>
+    </section>
+
+    <section class="card c-pink" data-name="yura-meki" data-kana="ゆらめき" data-fs="yurameki">
+      <h3>ゆらめき <code>.yura-meki</code></h3>
+      <p class="use">形がゆっくり揺らぐアンビエント</p>
+      <div class="stage"><div class="blob yura-meki"></div></div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button><button class="b-fs">ぜんがめん</button></div>
+      <span class="num">28</span>
+    </section>
+
+    <section class="card c-orange" data-name="kira-kira" data-kana="きらきら（星空）" data-fs="yozora">
+      <h3>きらきら・星空 <code>.kira-kira</code></h3>
+      <p class="use">またたく星空ループ</p>
+      <div class="stage">
+        <div class="kira-kira" style="position:absolute;inset:0">
+          <i class="star" style="position:absolute;width:22px;height:22px;left:20%;top:30%"></i>
+          <i class="star" style="position:absolute;width:14px;height:14px;left:44%;top:18%"></i>
+          <i class="star" style="position:absolute;width:28px;height:28px;left:64%;top:40%"></i>
+          <i class="star" style="position:absolute;width:12px;height:12px;left:34%;top:58%"></i>
+          <i class="star" style="position:absolute;width:18px;height:18px;left:76%;top:66%"></i>
+          <i class="star" style="position:absolute;width:10px;height:10px;left:54%;top:64%"></i>
+        </div>
+      </div>
+      <div class="btns"><button class="b-css">CSSコピー</button><button class="b-ai">AIにたのむ</button><button class="b-fs">ぜんがめん</button></div>
+      <span class="num">29</span>
+    </section>
+  </div>
+
+  <footer>
+    たいしょうねんれい: 0さい 〜 ∞さい<br>
+    MIT License ・ <a href="https://github.com/Yanagi-1112/onomatope-css">github.com/Yanagi-1112/onomatope-css</a> ・ #うごきのおもちゃばこ
+  </footer>
+</div>
+
+<!-- 全画面モード -->
+<div id="fs" role="dialog" aria-label="全画面プレビュー">
+  <div id="fs-scene"></div>
+  <div class="fs-ui">
+    <button class="close">とじる (Esc)</button>
+  </div>
+  <p class="hint">マウスをとめると UI がかくれるよ。画面録画すれば動画素材にできます</p>
+</div>
+
+<div id="toast" role="status"></div>
+
+<script>
+(function () {
+  var PAGE = 'https://yanagi-1112.github.io/onomatope-css/';
+  var COLORS = ['#F2604C', '#F5A31D', '#3E9BD8', '#34B98A', '#8F76D6', '#F0618F'];
+
+  /* ---------- スニペット抽出: onomatope.css の ==[ name ]== マーカー ---------- */
+  var snippets = {};
+  fetch('onomatope.css')
+    .then(function (r) { return r.text(); })
+    .then(function (css) {
+      var re = /\/\* ==\[ ([\w-]+) \]==([\s\S]*?)\/\* ==\[ end \]== \*\//g, m;
+      while ((m = re.exec(css)) !== null) {
+        snippets[m[1]] = '/* ' + m[1] + ' — onomatope.css (MIT)\n   ' + PAGE + ' */\n/*' + m[2].trimEnd();
+      }
+    })
+    .catch(function () { /* file:// などで読めない時はリンクコピーにフォールバック */ });
+
+  /* ---------- トースト ---------- */
+  var toast = document.getElementById('toast'), toastTimer;
+  function say(msg) {
+    toast.textContent = msg;
+    toast.classList.add('show');
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(function () { toast.classList.remove('show'); }, 2200);
+  }
+  function copy(text, msg) {
+    navigator.clipboard.writeText(text).then(function () { say(msg); },
+      function () { say('コピーできませんでした…'); });
+  }
+
+  /* ---------- カードのボタン ---------- */
+  document.querySelectorAll('.card').forEach(function (card) {
+    var name = card.dataset.name, kana = card.dataset.kana;
+
+    var bCss = card.querySelector('.b-css');
+    if (bCss) bCss.addEventListener('click', function () {
+      if (snippets[name]) {
+        copy(snippets[name], '「' + kana + '」のCSSをコピーしたよ');
+      } else {
+        copy(PAGE + 'onomatope.css', 'CSSファイルのURLをコピーしたよ');
+      }
+    });
+
+    var bAi = card.querySelector('.b-ai');
+    if (bAi) bAi.addEventListener('click', function () {
+      copy(
+        PAGE + 'llms.txt を読んで、「' + kana + ' (' + name + ')」のうごきをこの要素に適用して。',
+        'AIへの指示文をコピーしたよ。あなたのAIに貼ってね'
+      );
+    });
+
+    /* タップで再生（1回再生系） */
+    if (card.hasAttribute('data-replay')) {
+      card.querySelector('.stage').addEventListener('click', function () {
+        card.querySelectorAll('.stage [class]').forEach(function (el) {
+          if (el.classList.contains(name)) {
+            el.classList.remove(name);
+            void el.offsetWidth; /* reflow で再生し直す */
+            el.classList.add(name);
+          }
+        });
+      });
+    }
+  });
+
+  /* ---------- 全画面モード ---------- */
+  var fs = document.getElementById('fs');
+  var fsScene = document.getElementById('fs-scene');
+  var idleTimer;
+
+  function rand(a, b) { return a + Math.random() * (b - a); }
+  function el(tag, cls, style) {
+    var e = document.createElement(tag);
+    if (cls) e.className = cls;
+    if (style) e.style.cssText = style;
+    return e;
+  }
+
+  var scenes = {
+    nami: function (root) {
+      for (var row = 0; row < 3; row++) {
+        var wave = el('div', 'nami-nami',
+          'position:absolute;left:0;right:0;top:' + (30 + row * 18) + '%;display:flex;justify-content:center;gap:2vw;--op-duration:' + (2 + row * .5) + 's');
+        for (var i = 0; i < 12; i++) {
+          wave.appendChild(el('i', 'dot', 'width:2.2vw;height:2.2vw;opacity:' + (1 - row * .28)));
+        }
+        root.appendChild(wave);
+      }
+    },
+    fuwafuwa: function (root) {
+      for (var i = 0; i < 24; i++) {
+        var s = rand(8, 42);
+        root.appendChild(el('i', 'dot fuwa-fuwa',
+          'position:absolute;left:' + rand(2, 94) + '%;top:' + rand(4, 88) + '%;width:' + s + 'px;height:' + s + 'px;' +
+          'opacity:' + rand(.35, .95) + ';animation-delay:-' + rand(0, 3.4) + 's;--op-duration:' + rand(2.6, 5) + 's'));
+      }
+    },
+    suisui: function (root) {
+      root.style.overflow = 'hidden';
+      for (var i = 0; i < 7; i++) {
+        var sc = rand(.5, 1.6);
+        var c = el('div', 'sui-sui',
+          'position:absolute;top:' + rand(6, 80) + '%;left:40%;--op-distance:60vw;--op-duration:' + rand(11, 26) + 's;animation-delay:-' + rand(0, 20) + 's');
+        c.appendChild(el('div', 'cloud', 'transform:scale(' + sc + ');opacity:' + rand(.5, .95)));
+        root.appendChild(c);
+      }
+    },
+    korokoro: function (root) {
+      for (var i = 0; i < 4; i++) {
+        var s = rand(30, 70);
+        root.appendChild(el('div', 'sq koro-koro',
+          'position:absolute;left:45%;top:' + (18 + i * 20) + '%;width:' + s + 'px;height:' + s + 'px;' +
+          '--op-duration:' + rand(2.4, 4.4) + 's;animation-delay:-' + rand(0, 3) + 's;opacity:' + rand(.6, 1)));
+      }
+    },
+    yurameki: function (root) {
+      var conf = [[26, 30, 34, 9], [58, 50, 26, 12], [40, 64, 20, 15]];
+      conf.forEach(function (c, i) {
+        root.appendChild(el('div', 'blob yura-meki',
+          'position:absolute;left:' + c[0] + '%;top:' + c[1] + '%;width:' + c[2] + 'vmin;height:' + c[2] + 'vmin;' +
+          'opacity:' + (.75 - i * .18) + ';--op-duration:' + c[3] + 's'));
+      });
+    },
+    yozora: function (root) {
+      var wrap = el('div', 'kira-kira', 'position:absolute;inset:0');
+      for (var i = 0; i < 40; i++) {
+        var s = rand(6, 30);
+        var star = el('i', 'star',
+          'position:absolute;left:' + rand(1, 96) + '%;top:' + rand(2, 92) + '%;width:' + s + 'px;height:' + s + 'px');
+        star.style.animationDelay = '-' + rand(0, 1.6) + 's';
+        wrap.appendChild(star);
+      }
+      root.appendChild(wrap);
+    }
+  };
+
+  function openFS(type, color) {
+    fsScene.innerHTML = '';
+    fsScene.style.overflow = 'hidden';
+    fs.style.background = color;
+    scenes[type] && scenes[type](fsScene);
+    /* 色きりかえボタン */
+    var ui = fs.querySelector('.fs-ui');
+    ui.querySelectorAll('.sw').forEach(function (b) { b.remove(); });
+    COLORS.forEach(function (c) {
+      var b = el('button', 'sw');
+      b.style.background = c;
+      b.setAttribute('aria-label', '背景色 ' + c);
+      b.addEventListener('click', function () { fs.style.background = c; });
+      ui.insertBefore(b, ui.querySelector('.close'));
+    });
+    fs.classList.add('open');
+    fs.classList.remove('hide-ui');
+    resetIdle();
+    document.body.style.overflow = 'hidden';
+  }
+  function closeFS() {
+    fs.classList.remove('open');
+    fsScene.innerHTML = '';
+    document.body.style.overflow = '';
+    clearTimeout(idleTimer);
+  }
+  function resetIdle() {
+    fs.classList.remove('hide-ui');
+    clearTimeout(idleTimer);
+    idleTimer = setTimeout(function () { fs.classList.add('hide-ui'); }, 2500);
+  }
+
+  document.querySelectorAll('.card[data-fs]').forEach(function (card) {
+    card.querySelector('.b-fs').addEventListener('click', function () {
+      openFS(card.dataset.fs, getComputedStyle(card).backgroundColor);
+    });
+  });
+  fs.querySelector('.close').addEventListener('click', closeFS);
+  fs.addEventListener('mousemove', resetIdle);
+  document.addEventListener('keydown', function (e) {
+    if (e.key === 'Escape' && fs.classList.contains('open')) closeFS();
+  });
+})();
+</script>
+</body>
+</html>

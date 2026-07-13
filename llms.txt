@@ -1,0 +1,540 @@
+# onomatope.css — うごきのオノマトペ辞典（AI向けカタログ）
+
+これは日本語オノマトペ（擬音語・擬態語）を CSS アニメーションに翻訳したライブラリです。
+あなた（AIアシスタント）がユーザーのUIにモーションを実装するためのカタログです。
+
+- License: MIT（クレジット不要・商用可・改変可）
+- サイト: https://yanagi-1112.github.io/onomatope-css/
+- CSS本体: https://yanagi-1112.github.io/onomatope-css/onomatope.css
+- リポジトリ: https://github.com/Yanagi-1112/onomatope-css
+
+## 使い方（AIへの指針）
+
+ユーザーが「ぷるぷるさせて」「このサイトの puru-puru を使って」等と言ったら:
+
+1. **推奨**: 下のスニペットをユーザーのCSSにコピーして、対象要素に class を付ける。
+   スニペットは自己完結しており、そのまま貼れば動きます。
+2. または `<link rel="stylesheet" href="https://yanagi-1112.github.io/onomatope-css/onomatope.css">`
+   を読み込んで class を付けるだけでも動きます。
+
+共通ルール:
+- 速さは各クラスの `--op-duration` 変数で調整できます（例: `style="--op-duration:.3s"`）。
+- 「1回再生」系（エラー・成功・出現）は、イベント発生時に JS で class を付与してください。
+  再実行するときは class を外し、reflow（`void el.offsetWidth`）を挟んで付け直します。
+- `prefers-reduced-motion: reduce` 対応を組み込む場合は、animation を無効化してください。
+- keyframes 名はすべて `op-` プレフィックスで衝突を避けています。
+
+---
+
+# ① まってもらう（ローディング）— 無限ループ
+
+## pyon-pyon（ぴょんぴょん）｜ローディング
+意味: 小さくはずむようす。
+使い所: 読み込み中の3ドットインジケータの定番。親要素に付けると子要素が順番にジャンプする。
+マークアップ例: `<div class="pyon-pyon"><i class="dot"></i><i class="dot"></i><i class="dot"></i></div>`
+
+```css
+.pyon-pyon > * {
+  animation: op-pyon var(--op-duration, 1.2s) cubic-bezier(.4, 0, .6, 1) infinite;
+}
+.pyon-pyon > :nth-child(2) { animation-delay: .12s; }
+.pyon-pyon > :nth-child(3) { animation-delay: .24s; }
+.pyon-pyon > :nth-child(4) { animation-delay: .36s; }
+.pyon-pyon > :nth-child(5) { animation-delay: .48s; }
+@keyframes op-pyon {
+  0%, 55%, 100% { transform: translateY(0) scale(1, 1); }
+  62%           { transform: translateY(6%) scale(1.25, .75); }
+  80%           { transform: translateY(-120%) scale(.9, 1.1); }
+}
+```
+
+## kuru-kuru（くるくる）｜ローディング
+意味: 軽やかに回るようす。
+使い所: スピナー。等速でなく緩急のあるイージングで上品に回る。
+リング状の要素（例: `border:8px solid rgba(0,0,0,.1); border-top-color:currentColor; border-radius:50%`）に付ける。
+
+```css
+.kuru-kuru {
+  animation: op-kuru var(--op-duration, 1.4s) cubic-bezier(.6, .15, .35, .85) infinite;
+}
+@keyframes op-kuru {
+  0%   { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+```
+
+## tapu-tapu（たぷたぷ）｜ローディング
+意味: 液体がゆれるようす。
+使い所: 円形ゲージの中の「水」。丸いコンテナ（overflow:hidden）の中に大きめの水要素を置き、これを付ける。
+角丸42%の正方形が回転すると水面がゆれて見える古典テクニック。
+
+```css
+.tapu-tapu {
+  border-radius: 42%;
+  animation: op-tapu var(--op-duration, 5s) linear infinite;
+}
+@keyframes op-tapu {
+  to { transform: rotate(360deg); }
+}
+```
+
+## suu-haa（すーはー）｜ローディング
+意味: ゆっくり深呼吸するようす。
+使い所: 長い待ち時間でも焦らせない、呼吸のリズムの拡縮。瞑想アプリの呼吸ガイドにも。
+
+```css
+.suu-haa {
+  animation: op-suuhaa var(--op-duration, 4.6s) ease-in-out infinite;
+}
+@keyframes op-suuhaa {
+  0%, 100%  { transform: scale(.85); }
+  45%, 55%  { transform: scale(1.1); }
+}
+```
+
+## shuru-shuru（しゅるしゅる）｜ローディング
+意味: 線がすばやく描かれるようす。
+使い所: 進捗を線画で表現。SVG の `<path pathLength="100">` に付ける（pathLength 指定が必須）。
+
+```css
+.shuru-shuru {
+  stroke-dasharray: 100;
+  fill: none;
+  animation: op-shuru var(--op-duration, 2.4s) ease-in-out infinite;
+}
+@keyframes op-shuru {
+  0%        { stroke-dashoffset: 100; }
+  55%, 70%  { stroke-dashoffset: 0; opacity: 1; }
+  95%, 100% { stroke-dashoffset: 0; opacity: 0; }
+}
+```
+
+## chira-chira（ちらちら）｜ローディング
+意味: 光がちらつくようす。
+使い所: スケルトンスクリーンのシマー。プレースホルダーの箱（背景色つき）に付けるだけ。実務で最頻出。
+
+```css
+.chira-chira {
+  background-image: linear-gradient(
+    100deg,
+    transparent 30%,
+    rgba(255, 255, 255, .55) 50%,
+    transparent 70%
+  );
+  background-size: 220% 100%;
+  background-repeat: no-repeat;
+  animation: op-chira var(--op-duration, 1.6s) ease-in-out infinite;
+}
+@keyframes op-chira {
+  0%   { background-position: 120% 0; }
+  100% { background-position: -120% 0; }
+}
+```
+
+## guru-guru（ぐるぐる）｜ローディング
+意味: なにかの周りを回りつづけるようす。
+使い所: 点が軌道を回るローダー。中心となる要素の横に絶対配置した点に付ける。半径は `--op-radius`。
+
+```css
+.guru-guru {
+  animation: op-guru var(--op-duration, 1.6s) linear infinite;
+}
+@keyframes op-guru {
+  from { transform: rotate(0turn)  translateX(var(--op-radius, 1.6em)) rotate(0turn); }
+  to   { transform: rotate(1turn)  translateX(var(--op-radius, 1.6em)) rotate(-1turn); }
+}
+```
+
+## moku-moku（もくもく）｜ローディング
+意味: 湯気や煙が立ちのぼるようす。
+使い所: 「じっくり処理中」の演出。親に付けると子要素（丸）が順番にのぼって消える。
+
+```css
+.moku-moku > * {
+  animation: op-moku var(--op-duration, 2.8s) ease-out infinite;
+}
+.moku-moku > :nth-child(2) { animation-delay: .9s; }
+.moku-moku > :nth-child(3) { animation-delay: 1.8s; }
+.moku-moku > :nth-child(4) { animation-delay: 2.3s; }
+@keyframes op-moku {
+  0%   { transform: translateY(0) scale(.3); opacity: 0; }
+  25%  { opacity: 1; }
+  100% { transform: translateY(-300%) scale(1.7); opacity: 0; }
+}
+```
+
+---
+
+# ② できた！（成功・完了）— 1回再生。イベント時に class を付与
+
+## pa（ぱっ）｜成功・完了
+意味: 一瞬で花がひらくようす。
+使い所: 成功アイコン・チェックマークの登場。少し回転しながらオーバーシュートして開く。
+
+```css
+.pa {
+  animation: op-pa var(--op-duration, .55s) cubic-bezier(.3, 1.6, .5, 1) both;
+}
+@keyframes op-pa {
+  0%   { transform: scale(0) rotate(-24deg); opacity: 0; }
+  60%  { opacity: 1; }
+  100% { transform: scale(1) rotate(0deg); opacity: 1; }
+}
+```
+
+## pon（ぽんっ）｜成功・完了
+意味: 弾んで飛び出すようす。
+使い所: バッジ・スタンプ・「済」マークの登場。1.25倍まで行きすぎて戻るのが気持ちよさの核。
+
+```css
+.pon {
+  animation: op-pon var(--op-duration, .5s) ease-out both;
+}
+@keyframes op-pon {
+  0%   { transform: scale(0); }
+  55%  { transform: scale(1.25); }
+  75%  { transform: scale(.92); }
+  100% { transform: scale(1); }
+}
+```
+
+## suton（すとんっ）｜成功・完了
+意味: 上から落ちて着地するようす。
+使い所: 完了カード・トーストの登場。着地の瞬間に squash（つぶれ）が入るのがかわいさの核。
+
+```css
+.suton {
+  animation: op-suton var(--op-duration, .55s) cubic-bezier(.5, 0, .8, .6) both;
+}
+@keyframes op-suton {
+  0%   { transform: translateY(-180%) scale(1); opacity: 0; }
+  55%  { transform: translateY(0) scale(1, 1); opacity: 1; animation-timing-function: cubic-bezier(.2, .8, .4, 1.4); }
+  70%  { transform: translateY(4%) scale(1.2, .78); }
+  100% { transform: translateY(0) scale(1, 1); }
+}
+```
+
+## kira-kira（きらきら）｜成功・完了／背景
+意味: 星がまたたくようす。
+使い所: 完了時のご褒美エフェクト、または星空のような背景ループ。
+親に付けると子要素（星型）がずれてまたたく。1個でもOK。
+
+```css
+.kira-kira > * {
+  animation: op-kira var(--op-duration, 1.6s) ease-in-out infinite;
+}
+.kira-kira > :nth-child(2n)   { animation-delay: .4s; }
+.kira-kira > :nth-child(3n)   { animation-delay: .8s; }
+.kira-kira > :nth-child(4n+1) { animation-delay: 1.2s; }
+.kira-kira > :nth-child(5n)   { animation-delay: .6s; }
+@keyframes op-kira {
+  0%, 100% { transform: scale(.3) rotate(0deg);  opacity: .25; }
+  50%      { transform: scale(1) rotate(22deg); opacity: 1; }
+}
+```
+
+星型は例えばこれで作れます:
+`clip-path: polygon(50% 0,62% 38%,100% 50%,62% 62%,50% 100%,38% 62%,0 50%,38% 38%);`
+
+---
+
+# ③ おっと（エラー・注意）
+
+## puru-puru（ぷるぷる）｜エラー・注意（1回再生）
+意味: 小さくふるえるようす。
+使い所: 入力エラー時のフォームの横シェイク。振れ幅が減衰していくのが上品さの核。
+JSでエラー時に class を付与し、animationend で外すと繰り返し使える。
+
+```css
+.puru-puru {
+  animation: op-puru var(--op-duration, .6s) ease-in-out both;
+}
+@keyframes op-puru {
+  0%, 100% { transform: translateX(0); }
+  15%      { transform: translateX(-9px); }
+  30%      { transform: translateX(8px); }
+  45%      { transform: translateX(-6px); }
+  60%      { transform: translateX(4px); }
+  75%      { transform: translateX(-2px); }
+}
+```
+
+## buru-buru（ぶるぶる）｜エラー・注意（継続）
+意味: こわがってふるえ続けるようす。
+使い所: 強めの警告状態。要注意の要素が小刻みに震え続ける。使いすぎ注意。
+
+```css
+.buru-buru {
+  animation: op-buru var(--op-duration, .15s) linear infinite;
+}
+@keyframes op-buru {
+  0%   { transform: translate(0, 0) rotate(0deg); }
+  25%  { transform: translate(1.2px, -1px) rotate(.6deg); }
+  50%  { transform: translate(-1px, 1px) rotate(-.6deg); }
+  75%  { transform: translate(1px, 1.2px) rotate(.4deg); }
+  100% { transform: translate(0, 0) rotate(0deg); }
+}
+```
+
+## doki（どきっ）｜エラー・注意（1回再生）
+意味: 心臓がひとつ大きく鳴るようす。
+使い所: 見落とし防止のワンパルス。削除確認など「ちょっと待って」の瞬間に。
+
+```css
+.doki {
+  animation: op-doki var(--op-duration, .5s) ease-in-out both;
+}
+@keyframes op-doki {
+  0%   { transform: scale(1); }
+  35%  { transform: scale(1.28); }
+  60%  { transform: scale(.96); }
+  100% { transform: scale(1); }
+}
+```
+
+---
+
+# ④ こっちみて（通知・誘導）
+
+## pyoko（ぴょこっ）｜通知・誘導（間欠リピート）
+意味: ときどきひょっこり跳ねるようす。
+使い所: 通知バッジ。2.4秒に1回だけ跳ねるので鬱陶しくない。
+
+```css
+.pyoko {
+  animation: op-pyoko var(--op-duration, 2.4s) ease-in-out infinite;
+}
+@keyframes op-pyoko {
+  0%, 20%, 100% { transform: translateY(0) scale(1, 1); }
+  4%            { transform: translateY(2%) scale(1.15, .85); }
+  10%           { transform: translateY(-45%) scale(.95, 1.05); }
+  16%           { transform: translateY(2%) scale(1.08, .92); }
+}
+```
+
+## yura-yura（ゆらゆら）｜通知・誘導（間欠リピート）
+意味: 揺れるようす。
+使い所: 通知ベルのアイコン。上端を支点に減衰しながら揺れて止まる、を繰り返す。
+
+```css
+.yura-yura {
+  transform-origin: top center;
+  animation: op-yura var(--op-duration, 2.6s) ease-in-out infinite;
+}
+@keyframes op-yura {
+  0%, 42%, 100% { transform: rotate(0deg); }
+  6%   { transform: rotate(18deg); }
+  14%  { transform: rotate(-14deg); }
+  22%  { transform: rotate(9deg); }
+  30%  { transform: rotate(-5deg); }
+  38%  { transform: rotate(2deg); }
+}
+```
+
+## chon-chon（ちょんちょん）｜通知・誘導（間欠リピート）
+意味: 指先でつつくようす。
+使い所: 「下も見てね」のスクロールインジケータ（下向き矢印など）。2回つついて休む。
+
+```css
+.chon-chon {
+  animation: op-chon var(--op-duration, 2s) ease-in-out infinite;
+}
+@keyframes op-chon {
+  0%, 40%, 100% { transform: translateY(0); }
+  10%           { transform: translateY(35%); }
+  20%           { transform: translateY(0); }
+  30%           { transform: translateY(35%); }
+}
+```
+
+## fuwa（ふわっ）｜通知・誘導（1回再生）
+意味: 軽くうかびあがるようす。
+使い所: ツールチップ・ポップオーバーの出現。表示時に class を付与。
+
+```css
+.fuwa {
+  animation: op-fuwa var(--op-duration, .3s) cubic-bezier(.2, .9, .35, 1.2) both;
+}
+@keyframes op-fuwa {
+  0%   { transform: translateY(6px) scale(.94); opacity: 0; }
+  100% { transform: translateY(0) scale(1); opacity: 1; }
+}
+```
+
+---
+
+# ⑤ あらわれる・きえる（出現・退場）— 1回再生
+
+## fuwa-in（ふわっイン）｜出現
+意味: ふわっとうかびあがって現れるようす。
+使い所: セクション・カードのスクロール出現。IntersectionObserver と組み合わせると◎。
+
+```css
+.fuwa-in {
+  animation: op-fuwain var(--op-duration, .6s) cubic-bezier(.2, .7, .3, 1) both;
+}
+@keyframes op-fuwain {
+  0%   { transform: translateY(18px); opacity: 0; }
+  100% { transform: translateY(0); opacity: 1; }
+}
+```
+
+## shu（しゅっ）｜出現
+意味: すばやくすべりこむようす。
+使い所: サイドパネル・リスト項目のスライドイン。少し行きすぎて戻るオーバーシュートつき。
+
+```css
+.shu {
+  animation: op-shu var(--op-duration, .45s) cubic-bezier(.25, 1.4, .45, 1) both;
+}
+@keyframes op-shu {
+  0%   { transform: translateX(-120%); opacity: 0; }
+  100% { transform: translateX(0); opacity: 1; }
+}
+```
+
+## poyon（ぽよんっ）｜出現
+意味: ゼリーのように弾んで現れるようす。
+使い所: モーダル・アバター・絵文字リアクションの登場。scaleX/scaleY を交互に揺らす弾性表現。
+
+```css
+.poyon {
+  animation: op-poyon var(--op-duration, .7s) ease-out both;
+}
+@keyframes op-poyon {
+  0%   { transform: scale(0); opacity: 0; }
+  40%  { transform: scale(1.18, .82); opacity: 1; }
+  58%  { transform: scale(.88, 1.12); }
+  74%  { transform: scale(1.08, .94); }
+  88%  { transform: scale(.97, 1.02); }
+  100% { transform: scale(1, 1); }
+}
+```
+
+## suu（すーっ）｜退場
+意味: 静かに消えていくようす。
+使い所: トースト・完了項目の退場。`both` なので消えたまま。消えたあと JS で display:none 等に。
+
+```css
+.suu {
+  animation: op-suu var(--op-duration, .5s) ease-in both;
+}
+@keyframes op-suu {
+  0%   { transform: translateY(0) scale(1); opacity: 1; }
+  100% { transform: translateY(-10px) scale(.98); opacity: 0; }
+}
+```
+
+---
+
+# ⑥ ながしっぱなし（背景・動画素材）— ゆったり無限ループ
+
+## nami-nami（なみなみ）｜背景
+意味: 波がゆれるようす。
+使い所: 背景の波ループ。親に付けると子要素（丸・棒）が順番に上下して波になる。
+複数行を重ねて速度を変えると奥行きが出る。
+
+```css
+.nami-nami > * {
+  animation: op-nami var(--op-duration, 1.8s) ease-in-out infinite;
+}
+.nami-nami > :nth-child(2)  { animation-delay: -.15s; }
+.nami-nami > :nth-child(3)  { animation-delay: -.3s; }
+.nami-nami > :nth-child(4)  { animation-delay: -.45s; }
+.nami-nami > :nth-child(5)  { animation-delay: -.6s; }
+.nami-nami > :nth-child(6)  { animation-delay: -.75s; }
+.nami-nami > :nth-child(7)  { animation-delay: -.9s; }
+.nami-nami > :nth-child(8)  { animation-delay: -1.05s; }
+.nami-nami > :nth-child(9)  { animation-delay: -1.2s; }
+.nami-nami > :nth-child(10) { animation-delay: -1.35s; }
+.nami-nami > :nth-child(11) { animation-delay: -1.5s; }
+.nami-nami > :nth-child(12) { animation-delay: -1.65s; }
+@keyframes op-nami {
+  0%, 100% { transform: translateY(28%); }
+  50%      { transform: translateY(-28%); }
+}
+```
+
+## fuwa-fuwa（ふわふわ）｜背景
+意味: 軽いものがただようようす。
+使い所: 粒子・風船・雲のかけらが漂う背景。複数置くときは animation-delay と --op-duration を
+ばらけさせると自然になる。
+
+```css
+.fuwa-fuwa {
+  animation: op-fuwafuwa var(--op-duration, 3.4s) ease-in-out infinite;
+}
+@keyframes op-fuwafuwa {
+  0%, 100% { transform: translateY(6%) rotate(-3deg); }
+  50%      { transform: translateY(-10%) rotate(3deg); }
+}
+```
+
+## sui-sui（すいすい）｜背景
+意味: なめらかに進むようす。
+使い所: 雲・魚・乗り物が画面を横切るループ。移動距離は `--op-distance`（デフォルト60vw）。
+親コンテナに overflow:hidden を推奨。
+
+```css
+.sui-sui {
+  animation: op-sui var(--op-duration, 14s) linear infinite;
+}
+@keyframes op-sui {
+  from { transform: translateX(calc(-1 * var(--op-distance, 60vw))); }
+  to   { transform: translateX(var(--op-distance, 60vw)); }
+}
+```
+
+## koro-koro（ころころ）｜背景
+意味: 小さいものが転がるようす。
+使い所: 角丸四角が90度ずつ止まりながら転がっていくループ。移動距離は要素幅基準（±300%）。
+
+```css
+.koro-koro {
+  animation: op-koro var(--op-duration, 2.6s) linear infinite;
+}
+@keyframes op-koro {
+  0%   { transform: translateX(-300%) rotate(0deg);   opacity: 0; }
+  8%   { opacity: 1; }
+  22%  { transform: translateX(-150%) rotate(90deg); }
+  28%  { transform: translateX(-150%) rotate(90deg); }
+  46%  { transform: translateX(0)     rotate(180deg); }
+  52%  { transform: translateX(0)     rotate(180deg); }
+  70%  { transform: translateX(150%)  rotate(270deg); }
+  76%  { transform: translateX(150%)  rotate(270deg); }
+  92%  { transform: translateX(300%)  rotate(360deg); opacity: 1; }
+  100% { transform: translateX(300%)  rotate(360deg); opacity: 0; }
+}
+```
+
+## yura-meki（ゆらめき）｜背景
+意味: 形がゆっくり揺らぐようす。
+使い所: オーガニックな blob が回りながら形を変えるアンビエント背景。
+半透明にして数個重ねるときれい。
+
+```css
+.yura-meki {
+  animation: op-yurameki var(--op-duration, 9s) ease-in-out infinite;
+}
+@keyframes op-yurameki {
+  0%, 100% { transform: rotate(0deg) scale(1);     border-radius: 42% 58% 55% 45% / 48% 44% 56% 52%; }
+  33%      { transform: rotate(120deg) scale(1.08); border-radius: 55% 45% 42% 58% / 52% 56% 44% 48%; }
+  66%      { transform: rotate(240deg) scale(.94);  border-radius: 48% 52% 58% 42% / 44% 48% 52% 56%; }
+}
+```
+
+---
+
+# アクセシビリティ
+
+動きを減らしたい設定のユーザーのために、以下を一緒に入れてください:
+
+```css
+@media (prefers-reduced-motion: reduce) {
+  /* 使用したオノマトペのクラスを列挙 */
+  .puru-puru, .pyon-pyon > * {
+    animation-duration: .01s;
+    animation-iteration-count: 1;
+  }
+}
+```
